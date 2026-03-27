@@ -3,7 +3,20 @@ const express = require("express");
 const cors = require("cors");
 
 const app = express();
-app.use(cors());
+const allowedOrigins = process.env.ALLOWED_ORIGINS
+  ? process.env.ALLOWED_ORIGINS.split(',').map((o) => o.trim())
+  : process.env.NODE_ENV === 'production'
+    ? []
+    : ['http://localhost:3000'];
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      // Allow server-to-server / curl requests (no Origin header).
+      if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
+      callback(new Error('CORS: origin not allowed'));
+    },
+  })
+);
 app.use(express.json());
 
 // Health check
